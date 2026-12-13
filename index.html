@@ -1,10 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="th">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ระบบจัดการคำสั่งซื้ออาหาร</title>
+<title>ระบบรายการสั่งอาหารออนไลน์</title>
 
 <style>
 * {
@@ -27,21 +26,22 @@ body {
 
 .header {
     background: white;
-    padding: 24px;
-    border-radius: 14px;
-    margin-bottom: 20px;
-    box-shadow: 0 2px 10px rgba(0,0,0,.05);
+    padding: 25px;
+    border-radius: 16px;
+    margin-bottom: 22px;
+    box-shadow: 0 3px 12px rgba(0,0,0,.05);
 }
 
 .header h1 {
-    margin: 0 0 8px;
-    font-size: 25px;
+    margin: 0 0 10px;
+    font-size: 26px;
     color: #2455a4;
 }
 
 .header p {
     margin: 0;
     color: #718096;
+    font-size: 16px;
 }
 
 .toolbar {
@@ -50,17 +50,26 @@ body {
     align-items: center;
     gap: 12px;
     flex-wrap: wrap;
-    margin-bottom: 15px;
+    margin-bottom: 18px;
+}
+
+.count {
+    font-size: 16px;
+    font-weight: bold;
 }
 
 button {
     border: none;
-    padding: 12px 20px;
-    border-radius: 8px;
+    padding: 13px 22px;
+    border-radius: 9px;
     background: #2563eb;
     color: white;
     font-size: 15px;
     cursor: pointer;
+}
+
+button:hover {
+    background: #1d4ed8;
 }
 
 button:disabled {
@@ -73,9 +82,9 @@ button:disabled {
     background: #fff0f0;
     border: 1px solid #ef4444;
     color: #b91c1c;
-    padding: 15px;
+    padding: 16px;
     border-radius: 10px;
-    margin-bottom: 15px;
+    margin-bottom: 18px;
     overflow-wrap: anywhere;
 }
 
@@ -84,16 +93,16 @@ button:disabled {
     background: #ecfdf5;
     border: 1px solid #10b981;
     color: #047857;
-    padding: 12px;
+    padding: 13px;
     border-radius: 10px;
-    margin-bottom: 15px;
+    margin-bottom: 18px;
 }
 
 .table-card {
     background: white;
-    border-radius: 14px;
-    padding: 15px;
-    box-shadow: 0 2px 10px rgba(0,0,0,.05);
+    border-radius: 16px;
+    padding: 18px;
+    box-shadow: 0 3px 12px rgba(0,0,0,.05);
 }
 
 .table-wrapper {
@@ -109,7 +118,7 @@ table {
 }
 
 th, td {
-    padding: 13px 10px;
+    padding: 15px 10px;
     text-align: left;
     border-bottom: 1px solid #edf0f5;
     font-size: 14px;
@@ -120,31 +129,37 @@ th, td {
 th {
     background: #edf3ff;
     color: #244578;
+    font-weight: bold;
 }
 
-tr:hover td {
+tbody tr:hover {
     background: #f8faff;
 }
 
 .status {
     display: inline-block;
-    padding: 5px 9px;
+    padding: 6px 10px;
     border-radius: 20px;
     background: #e0f2fe;
     color: #0369a1;
     font-size: 12px;
 }
 
+.status.done {
+    background: #dcfce7;
+    color: #15803d;
+}
+
 .empty, .loading {
     text-align: center;
-    padding: 30px;
+    padding: 35px;
     color: #888;
 }
 
 .footer {
     text-align: center;
-    margin-top: 18px;
-    font-size: 12px;
+    margin-top: 22px;
+    font-size: 13px;
     color: #94a3b8;
 }
 
@@ -166,7 +181,7 @@ tr:hover td {
     }
 
     th, td {
-        padding: 9px 5px;
+        padding: 10px 5px;
         font-size: 12px;
     }
 
@@ -186,19 +201,21 @@ tr:hover td {
 <div class="container">
 
     <div class="header">
-        <h1>🍱 ระบบจัดการคำสั่งซื้ออาหาร</h1>
-        <p>แสดงรายการสั่งซื้ออาหารออนไลน์ทั้งหมด</p>
+        <h1>🍱 ระบบรายการสั่งอาหารออนไลน์</h1>
+        <p>แสดงข้อมูลคำสั่งซื้อทั้งหมดจากฐานข้อมูล Supabase</p>
     </div>
 
     <div class="toolbar">
-        <strong>
-            จำนวนออเดอร์ทั้งหมด:
+
+        <div class="count">
+            จำนวนรายการทั้งหมด:
             <span id="total">0</span> รายการ
-        </strong>
+        </div>
 
         <button id="refreshBtn" onclick="loadOrders()">
             ↻ รีเฟรชข้อมูล
         </button>
+
     </div>
 
     <div id="errorPanel" class="error-panel">
@@ -206,15 +223,14 @@ tr:hover td {
         <div id="errorMessage"></div>
     </div>
 
-    <div id="successPanel" class="success-panel">
-        โหลดข้อมูลสำเร็จ
-    </div>
+    <div id="successPanel" class="success-panel"></div>
 
     <div class="table-card">
 
         <div class="table-wrapper">
 
             <table>
+
                 <colgroup>
                     <col style="width:8%">
                     <col style="width:20%">
@@ -234,11 +250,13 @@ tr:hover td {
                 </thead>
 
                 <tbody id="ordersTable">
+
                     <tr>
                         <td colspan="5" class="loading">
                             กำลังโหลดข้อมูล...
                         </td>
                     </tr>
+
                 </tbody>
 
             </table>
@@ -248,16 +266,18 @@ tr:hover td {
     </div>
 
     <div class="footer">
-        Online Food Ordering System | Supabase Database
+        Online Food Ordering System
+        <br>
+        Powered by Supabase
     </div>
 
 </div>
 
 <script>
 
-// ===============================
+// =================================
 // SUPABASE CONFIGURATION
-// ===============================
+// =================================
 
 const SUPABASE_URL =
 "https://ipilnowopgzwqazuwbok.supabase.co";
@@ -269,18 +289,21 @@ const API_URL =
 SUPABASE_URL +
 "/rest/v1/orders?select=id,customer,food_name,status,created_at&order=created_at.desc";
 
-// ===============================
+// =================================
 // LOAD ORDERS
-// ===============================
+// =================================
 
 async function loadOrders() {
 
     const table = document.getElementById("ordersTable");
+    const total = document.getElementById("total");
+
     const errorPanel = document.getElementById("errorPanel");
     const errorMessage = document.getElementById("errorMessage");
+
     const successPanel = document.getElementById("successPanel");
+
     const refreshBtn = document.getElementById("refreshBtn");
-    const total = document.getElementById("total");
 
     errorPanel.style.display = "none";
     successPanel.style.display = "none";
@@ -291,7 +314,7 @@ async function loadOrders() {
     table.innerHTML = `
         <tr>
             <td colspan="5" class="loading">
-                กำลังโหลดข้อมูล...
+                กำลังเชื่อมต่อฐานข้อมูล...
             </td>
         </tr>
     `;
@@ -303,26 +326,34 @@ async function loadOrders() {
             method: "GET",
 
             headers: {
-                "apikey": SUPABASE_KEY
+                "apikey": SUPABASE_KEY,
+                "Accept": "application/json"
             }
 
         });
 
+        // ตรวจสอบ HTTP Error
         if (!response.ok) {
 
             const errorText = await response.text();
 
             throw new Error(
-                "HTTP " + response.status + ": " + errorText
+                "HTTP " + response.status +
+                " : " + errorText
             );
 
         }
 
         const orders = await response.json();
 
+        // ตรวจสอบข้อมูลที่ได้รับ
+        if (!Array.isArray(orders)) {
+            throw new Error("รูปแบบข้อมูลจาก Supabase ไม่ถูกต้อง");
+        }
+
         total.textContent = orders.length;
 
-        // ไม่มีข้อมูล
+        // กรณีไม่มีรายการ
         if (orders.length === 0) {
 
             table.innerHTML = `
@@ -334,60 +365,63 @@ async function loadOrders() {
             `;
 
             successPanel.textContent =
-                "เชื่อมต่อฐานข้อมูลสำเร็จ แต่ยังไม่มีออเดอร์";
+                "เชื่อมต่อฐานข้อมูลสำเร็จ แต่ไม่พบข้อมูลในตาราง";
 
             successPanel.style.display = "block";
 
             return;
-
         }
 
         // ล้างข้อมูลเก่า
         table.innerHTML = "";
 
-        // แสดงข้อมูลทุกแถว
+        // แสดงรายการทั้งหมด
         orders.forEach(order => {
 
             const tr = document.createElement("tr");
 
-            const values = [
-                order.id,
-                order.customer,
-                order.food_name,
-                order.status,
-                formatDate(order.created_at)
-            ];
+            // ID
+            const tdID = document.createElement("td");
+            tdID.textContent = order.id ?? "-";
+            tr.appendChild(tdID);
 
-            values.forEach((value, index) => {
+            // Customer
+            const tdCustomer = document.createElement("td");
+            tdCustomer.textContent = order.customer ?? "-";
+            tr.appendChild(tdCustomer);
 
-                const td = document.createElement("td");
+            // Food name
+            const tdFood = document.createElement("td");
+            tdFood.textContent = order.food_name ?? "-";
+            tr.appendChild(tdFood);
 
-                if (index === 3) {
+            // Status
+            const tdStatus = document.createElement("td");
 
-                    const span = document.createElement("span");
+            const status = document.createElement("span");
+            status.className = "status";
 
-                    span.className = "status";
-                    span.textContent = value ?? "-";
+            if (order.status === "เสร็จแล้ว") {
+                status.classList.add("done");
+            }
 
-                    td.appendChild(span);
+            status.textContent = order.status ?? "-";
 
-                } else {
+            tdStatus.appendChild(status);
+            tr.appendChild(tdStatus);
 
-                    td.textContent = value ?? "-";
-
-                }
-
-                tr.appendChild(td);
-
-            });
+            // Created at
+            const tdDate = document.createElement("td");
+            tdDate.textContent = formatDate(order.created_at);
+            tr.appendChild(tdDate);
 
             table.appendChild(tr);
 
         });
 
         successPanel.textContent =
-            "เชื่อมต่อ Supabase สำเร็จ พบ " +
-            orders.length + " ออเดอร์";
+            "✓ เชื่อมต่อ Supabase สำเร็จ พบ " +
+            orders.length + " รายการ";
 
         successPanel.style.display = "block";
 
@@ -418,9 +452,9 @@ async function loadOrders() {
 
 }
 
-// ===============================
+// =================================
 // FORMAT DATE
-// ===============================
+// =================================
 
 function formatDate(date) {
 
@@ -428,7 +462,9 @@ function formatDate(date) {
 
     const d = new Date(date);
 
-    if (isNaN(d.getTime())) return date;
+    if (isNaN(d.getTime())) {
+        return date;
+    }
 
     return d.toLocaleString("th-TH", {
 
@@ -439,9 +475,9 @@ function formatDate(date) {
 
 }
 
-// ===============================
-// INITIAL LOAD
-// ===============================
+// =================================
+// START APPLICATION
+// =================================
 
 loadOrders();
 
