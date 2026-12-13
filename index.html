@@ -1,9 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="th">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ระบบสั่งอาหารออนไลน์</title>
+<title>ระบบจัดการคำสั่งซื้ออาหาร</title>
 
 <style>
 * {
@@ -14,162 +15,145 @@ body {
     margin: 0;
     padding: 20px;
     font-family: Arial, sans-serif;
-    background: #fff8f0;
-    color: #333;
+    background: #f4f6fb;
+    color: #263247;
 }
 
 .container {
     max-width: 1100px;
-    margin: 25px auto;
+    margin: auto;
+}
+
+.header {
+    background: #ffffff;
     padding: 24px;
-    background: white;
-    border-radius: 15px;
-    box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+    border-radius: 14px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
 }
 
-h1 {
-    text-align: center;
-    color: #e87925;
-    font-size: 27px;
-    margin-bottom: 8px;
+.header h1 {
+    margin: 0 0 8px;
+    font-size: 25px;
+    color: #243b63;
 }
 
-.subtitle {
-    text-align: center;
-    color: #888;
-    margin-bottom: 25px;
+.header p {
+    margin: 0;
+    color: #718096;
 }
 
 .toolbar {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    flex-wrap: wrap;
     gap: 12px;
-    margin-bottom: 18px;
+    flex-wrap: wrap;
+    margin-bottom: 15px;
 }
 
 .count {
+    font-size: 15px;
     font-weight: bold;
-    color: #555;
 }
 
 button {
-    background: #f28c38;
-    color: white;
     border: none;
     padding: 11px 20px;
     border-radius: 8px;
+    background: #2563eb;
+    color: white;
+    font-size: 15px;
     cursor: pointer;
-    font-size: 14px;
 }
 
 button:hover {
-    background: #df7521;
+    background: #1d4ed8;
 }
 
 button:disabled {
     opacity: 0.6;
-    cursor: wait;
+    cursor: not-allowed;
 }
 
-.error-box {
+.error-panel {
     display: none;
     background: #fff0f0;
-    border: 1px solid #efaaaa;
-    color: #b42318;
+    border: 1px solid #ef4444;
+    color: #b91c1c;
     padding: 15px;
-    border-radius: 8px;
-    margin-bottom: 18px;
+    border-radius: 10px;
+    margin-bottom: 15px;
     overflow-wrap: anywhere;
 }
 
-.success-box {
-    display: none;
-    background: #e9f9ed;
-    color: #16803c;
-    padding: 12px;
-    border-radius: 8px;
-    margin-bottom: 18px;
+.table-card {
+    background: white;
+    border-radius: 14px;
+    padding: 15px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
 }
 
-.table-container {
+.table-wrapper {
     width: 100%;
     overflow-x: auto;
-    border-radius: 8px;
-    border: 1px solid #eee;
+    -webkit-overflow-scrolling: touch;
 }
 
 table {
     width: 100%;
     border-collapse: collapse;
-    table-layout: fixed;
+    min-width: 650px;
+}
+
+th, td {
+    padding: 14px 12px;
+    text-align: left;
+    border-bottom: 1px solid #edf0f5;
+    font-size: 14px;
 }
 
 th {
-    background: #f28c38;
-    color: white;
-    padding: 14px 8px;
-    font-size: 14px;
+    background: #edf3ff;
+    color: #244578;
+    font-weight: bold;
+    white-space: nowrap;
 }
 
 td {
-    padding: 13px 8px;
-    border-bottom: 1px solid #eee;
-    text-align: center;
-    font-size: 14px;
     overflow-wrap: anywhere;
 }
 
-th:nth-child(1), td:nth-child(1) {
-    width: 8%;
-}
-
-th:nth-child(2), td:nth-child(2) {
-    width: 23%;
-}
-
-th:nth-child(3), td:nth-child(3) {
-    width: 23%;
-}
-
-th:nth-child(4), td:nth-child(4) {
-    width: 21%;
-}
-
-th:nth-child(5), td:nth-child(5) {
-    width: 25%;
+tr:hover td {
+    background: #f8faff;
 }
 
 .status {
     display: inline-block;
-    padding: 6px 9px;
+    padding: 5px 10px;
     border-radius: 20px;
     font-size: 12px;
-    font-weight: bold;
+    background: #e0f2fe;
+    color: #0369a1;
 }
 
-.pending {
-    background: #fff0d9;
-    color: #a45b00;
-}
-
-.completed {
-    background: #dcfce7;
-    color: #15803d;
-}
-
-.empty, .loading {
+.empty {
     text-align: center;
-    padding: 30px 10px;
+    padding: 35px;
     color: #888;
+}
+
+.loading {
+    text-align: center;
+    padding: 25px;
+    color: #64748b;
 }
 
 .footer {
     text-align: center;
-    margin-top: 20px;
-    color: #aaa;
+    margin-top: 18px;
     font-size: 12px;
+    color: #94a3b8;
 }
 
 @media (max-width: 600px) {
@@ -177,22 +161,24 @@ th:nth-child(5), td:nth-child(5) {
         padding: 10px;
     }
 
-    .container {
-        padding: 12px;
+    .header {
+        padding: 18px;
     }
 
-    h1 {
+    .header h1 {
         font-size: 21px;
     }
 
-    th, td {
-        font-size: 11px;
-        padding: 9px 3px;
+    .table-card {
+        padding: 10px;
     }
 
-    .status {
-        font-size: 10px;
-        padding: 5px;
+    .toolbar {
+        align-items: stretch;
+    }
+
+    button {
+        width: 100%;
     }
 }
 </style>
@@ -202,141 +188,79 @@ th:nth-child(5), td:nth-child(5) {
 
 <div class="container">
 
-<h1>🍽️ ระบบสั่งอาหารออนไลน์</h1>
-
-<p class="subtitle">
-ระบบบันทึกและตรวจสอบรายการสั่งอาหาร
-</p>
-
-<div class="toolbar">
-    <div class="count" id="count">
-        จำนวนคำสั่งซื้อ: 0 รายการ
+    <div class="header">
+        <h1>🍱 ระบบจัดการคำสั่งซื้ออาหาร</h1>
+        <p>รายการคำสั่งซื้ออาหารออนไลน์ทั้งหมด</p>
     </div>
 
-    <button id="refreshBtn" onclick="loadData()">
-        ↻ รีเฟรชข้อมูล
-    </button>
-</div>
+    <div class="toolbar">
+        <div class="count">
+            จำนวนคำสั่งซื้อทั้งหมด: <span id="total">0</span> รายการ
+        </div>
 
-<div class="error-box" id="errorBox">
-    <strong>เกิดข้อผิดพลาดในการเชื่อมต่อ</strong>
-    <span id="errorMessage"></span>
-</div>
+        <button id="refreshBtn" onclick="loadOrders()">
+            ↻ รีเฟรชข้อมูล
+        </button>
+    </div>
 
-<div class="success-box" id="successBox">
-    เชื่อมต่อฐานข้อมูลสำเร็จ
-</div>
+    <div id="errorPanel" class="error-panel">
+        <strong>⚠️ เกิดข้อผิดพลาด</strong>
+        <div id="errorMessage"></div>
+    </div>
 
-<div class="table-container">
-<table>
-    <thead>
-        <tr>
-            <th>รหัส</th>
-            <th>ชื่อลูกค้า</th>
-            <th>รายการอาหาร</th>
-            <th>สถานะ</th>
-            <th>วันที่สั่ง</th>
-        </tr>
-    </thead>
+    <div class="table-card">
+        <div class="table-wrapper">
 
-    <tbody id="dataTable">
-        <tr>
-            <td colspan="5" class="loading">
-                กำลังโหลดข้อมูล...
-            </td>
-        </tr>
-    </tbody>
-</table>
-</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>ชื่อลูกค้า</th>
+                        <th>รายการอาหาร</th>
+                        <th>สถานะ</th>
+                        <th>วันที่สั่งซื้อ</th>
+                    </tr>
+                </thead>
 
-<div class="footer">
-    ระบบสั่งอาหารออนไลน์ | Supabase Database
-</div>
+                <tbody id="ordersTable">
+                    <tr>
+                        <td colspan="5" class="loading">
+                            กำลังโหลดข้อมูล...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+
+    <div class="footer">
+        Online Food Ordering System | Supabase Database
+    </div>
 
 </div>
 
 <script>
-
-// ตั้งค่า Supabase
 const SUPABASE_URL =
-'https://ipilnowopgzwqazuwbok.supabase.co';
+"https://ipilnowopgzwqazuwbok.supabase.co";
 
 const SUPABASE_KEY =
-'sb_publishable_e1KuygKGgNGNH-dXSu3zfA_4tuI7zB-';
+"sb_publishable_e1KuygKGgNGNH-dXSu3zfA_4tuI7zB-";
 
 const API_URL =
-SUPABASE_URL +
-'/rest/v1/orders?select=id,customer,food_name,status,created_at&order=created_at.desc';
+SUPABASE_URL + "/rest/v1/orders?select=id,customer,food_name,status,created_at&order=created_at.desc";
 
-// แสดง Error
-function showError(message) {
-    document.getElementById('errorBox').style.display = 'block';
-    document.getElementById('errorMessage').textContent = message;
-    document.getElementById('successBox').style.display = 'none';
-}
+async function loadOrders() {
 
-// แปลงวันที่
-function formatDate(value) {
-    if (!value) return '-';
+    const table = document.getElementById("ordersTable");
+    const errorPanel = document.getElementById("errorPanel");
+    const errorMessage = document.getElementById("errorMessage");
+    const refreshBtn = document.getElementById("refreshBtn");
+    const total = document.getElementById("total");
 
-    const date = new Date(value);
-
-    if (isNaN(date.getTime())) return '-';
-
-    return date.toLocaleString('th-TH', {
-        dateStyle: 'short',
-        timeStyle: 'short'
-    });
-}
-
-// สร้างช่องข้อมูล
-function createCell(value) {
-    const td = document.createElement('td');
-    td.textContent = value ?? '-';
-    return td;
-}
-
-// สร้างแถวข้อมูล
-function createRow(item) {
-    const tr = document.createElement('tr');
-
-    tr.appendChild(createCell(item.id));
-    tr.appendChild(createCell(item.customer));
-    tr.appendChild(createCell(item.food_name));
-
-    const statusCell = document.createElement('td');
-    const badge = document.createElement('span');
-
-    badge.classList.add('status');
-
-    if (item.status === 'เสร็จแล้ว') {
-        badge.classList.add('completed');
-    } else {
-        badge.classList.add('pending');
-    }
-
-    badge.textContent = item.status || '-';
-
-    statusCell.appendChild(badge);
-    tr.appendChild(statusCell);
-
-    tr.appendChild(createCell(formatDate(item.created_at)));
-
-    return tr;
-}
-
-// ดึงข้อมูลจาก Supabase
-async function loadData() {
-
-    const table = document.getElementById('dataTable');
-    const count = document.getElementById('count');
-    const refreshBtn = document.getElementById('refreshBtn');
-
+    errorPanel.style.display = "none";
     refreshBtn.disabled = true;
-    refreshBtn.textContent = 'กำลังโหลด...';
-
-    document.getElementById('errorBox').style.display = 'none';
-    document.getElementById('successBox').style.display = 'none';
+    refreshBtn.textContent = "กำลังโหลด...";
 
     table.innerHTML = `
         <tr>
@@ -349,52 +273,78 @@ async function loadData() {
     try {
 
         const response = await fetch(API_URL, {
-            method: 'GET',
+            method: "GET",
             headers: {
-                'apikey': SUPABASE_KEY,
-                'Accept': 'application/json'
+                "apikey": SUPABASE_KEY,
+                "Authorization": "Bearer " + SUPABASE_KEY,
+                "Content-Type": "application/json"
             }
         });
 
         if (!response.ok) {
             const errorText = await response.text();
             throw new Error(
-                'HTTP ' + response.status + ': ' + errorText
+                "HTTP " + response.status + ": " + errorText
             );
         }
 
-        const data = await response.json();
+        const orders = await response.json();
 
-        if (!Array.isArray(data)) {
-            throw new Error('รูปแบบข้อมูลไม่ถูกต้อง');
-        }
+        total.textContent = orders.length;
 
-        table.innerHTML = '';
-
-        count.textContent =
-            'จำนวนคำสั่งซื้อ: ' + data.length + ' รายการ';
-
-        if (data.length === 0) {
-
+        if (orders.length === 0) {
             table.innerHTML = `
                 <tr>
                     <td colspan="5" class="empty">
-                        ยังไม่มีรายการสั่งอาหาร
+                        ยังไม่มีรายการสั่งซื้ออาหาร
                     </td>
                 </tr>
             `;
-
-        } else {
-
-            data.forEach(function(item) {
-                table.appendChild(createRow(item));
-            });
-
+            return;
         }
 
-        document.getElementById('successBox').style.display = 'block';
+        table.innerHTML = "";
+
+        orders.forEach(order => {
+
+            const tr = document.createElement("tr");
+
+            const values = [
+                order.id,
+                order.customer,
+                order.food_name,
+                order.status,
+                formatDate(order.created_at)
+            ];
+
+            values.forEach((value, index) => {
+
+                const td = document.createElement("td");
+
+                if (index === 3) {
+                    const span = document.createElement("span");
+                    span.className = "status";
+                    span.textContent = value ?? "-";
+                    td.appendChild(span);
+                } else {
+                    td.textContent = value ?? "-";
+                }
+
+                tr.appendChild(td);
+            });
+
+            table.appendChild(tr);
+
+        });
 
     } catch (error) {
+
+        console.error(error);
+
+        errorPanel.style.display = "block";
+        errorMessage.textContent = error.message;
+
+        total.textContent = "0";
 
         table.innerHTML = `
             <tr>
@@ -404,22 +354,30 @@ async function loadData() {
             </tr>
         `;
 
-        count.textContent = 'โหลดข้อมูลไม่สำเร็จ';
-
-        showError(error.message);
-
-        console.error('Supabase Error:', error);
-
     } finally {
 
         refreshBtn.disabled = false;
-        refreshBtn.textContent = '↻ รีเฟรชข้อมูล';
+        refreshBtn.textContent = "↻ รีเฟรชข้อมูล";
 
     }
 }
 
-// โหลดข้อมูลเมื่อเปิดเว็บไซต์
-loadData();
+function formatDate(date) {
+
+    if (!date) return "-";
+
+    const d = new Date(date);
+
+    if (isNaN(d.getTime())) return date;
+
+    return d.toLocaleString("th-TH", {
+        dateStyle: "short",
+        timeStyle: "short"
+    });
+}
+
+// โหลดข้อมูลเมื่อเปิดหน้าเว็บ
+loadOrders();
 
 </script>
 
