@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ระบบสั่งอาหารออนไลน์</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 20px;
+    font-family: Arial, sans-serif;
+    background: #fff8f0;
+    color: #333;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 25px auto;
+    padding: 24px;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+}
+
+h1 {
+    text-align: center;
+    color: #e87925;
+    font-size: 27px;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #888;
+    margin-bottom: 25px;
+}
+
+.toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.count {
+    font-weight: bold;
+    color: #555;
+}
+
+button {
+    background: #f28c38;
+    color: white;
+    border: none;
+    padding: 11px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+button:hover {
+    background: #df7521;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.error-box {
+    display: none;
+    background: #fff0f0;
+    border: 1px solid #efaaaa;
+    color: #b42318;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 18px;
+    overflow-wrap: anywhere;
+}
+
+.success-box {
+    display: none;
+    background: #e9f9ed;
+    color: #16803c;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 18px;
+}
+
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: 8px;
+    border: 1px solid #eee;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+th {
+    background: #f28c38;
+    color: white;
+    padding: 14px 8px;
+    font-size: 14px;
+}
+
+td {
+    padding: 13px 8px;
+    border-bottom: 1px solid #eee;
+    text-align: center;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+th:nth-child(1), td:nth-child(1) {
+    width: 8%;
+}
+
+th:nth-child(2), td:nth-child(2) {
+    width: 23%;
+}
+
+th:nth-child(3), td:nth-child(3) {
+    width: 23%;
+}
+
+th:nth-child(4), td:nth-child(4) {
+    width: 21%;
+}
+
+th:nth-child(5), td:nth-child(5) {
+    width: 25%;
+}
+
+.status {
+    display: inline-block;
+    padding: 6px 9px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.pending {
+    background: #fff0d9;
+    color: #a45b00;
+}
+
+.completed {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.empty, .loading {
+    text-align: center;
+    padding: 30px 10px;
+    color: #888;
+}
+
+.footer {
+    text-align: center;
+    margin-top: 20px;
+    color: #aaa;
+    font-size: 12px;
+}
+
+@media (max-width: 600px) {
+    body {
+        padding: 10px;
+    }
+
+    .container {
+        padding: 12px;
+    }
+
+    h1 {
+        font-size: 21px;
+    }
+
+    th, td {
+        font-size: 11px;
+        padding: 9px 3px;
+    }
+
+    .status {
+        font-size: 10px;
+        padding: 5px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🍽️ ระบบสั่งอาหารออนไลน์</h1>
+
+<p class="subtitle">
+ระบบบันทึกและตรวจสอบรายการสั่งอาหาร
+</p>
+
+<div class="toolbar">
+    <div class="count" id="count">
+        จำนวนคำสั่งซื้อ: 0 รายการ
+    </div>
+
+    <button id="refreshBtn" onclick="loadData()">
+        ↻ รีเฟรชข้อมูล
+    </button>
+</div>
+
+<div class="error-box" id="errorBox">
+    <strong>เกิดข้อผิดพลาดในการเชื่อมต่อ</strong>
+    <span id="errorMessage"></span>
+</div>
+
+<div class="success-box" id="successBox">
+    เชื่อมต่อฐานข้อมูลสำเร็จ
+</div>
+
+<div class="table-container">
+<table>
+    <thead>
+        <tr>
+            <th>รหัส</th>
+            <th>ชื่อลูกค้า</th>
+            <th>รายการอาหาร</th>
+            <th>สถานะ</th>
+            <th>วันที่สั่ง</th>
+        </tr>
+    </thead>
+
+    <tbody id="dataTable">
+        <tr>
+            <td colspan="5" class="loading">
+                กำลังโหลดข้อมูล...
+            </td>
+        </tr>
+    </tbody>
+</table>
+</div>
+
+<div class="footer">
+    ระบบสั่งอาหารออนไลน์ | Supabase Database
+</div>
+
+</div>
+
+<script>
+
+// ตั้งค่า Supabase
+const SUPABASE_URL =
+'https://ipilnowopgzwqazuwbok.supabase.co';
+
+const SUPABASE_KEY =
+'sb_publishable_e1KuygKGgNGNH-dXSu3zfA_4tuI7zB-';
+
+const API_URL =
+SUPABASE_URL +
+'/rest/v1/orders?select=id,customer,food_name,status,created_at&order=created_at.desc';
+
+// แสดง Error
+function showError(message) {
+    document.getElementById('errorBox').style.display = 'block';
+    document.getElementById('errorMessage').textContent = message;
+    document.getElementById('successBox').style.display = 'none';
+}
+
+// แปลงวันที่
+function formatDate(value) {
+    if (!value) return '-';
+
+    const date = new Date(value);
+
+    if (isNaN(date.getTime())) return '-';
+
+    return date.toLocaleString('th-TH', {
+        dateStyle: 'short',
+        timeStyle: 'short'
+    });
+}
+
+// สร้างช่องข้อมูล
+function createCell(value) {
+    const td = document.createElement('td');
+    td.textContent = value ?? '-';
+    return td;
+}
+
+// สร้างแถวข้อมูล
+function createRow(item) {
+    const tr = document.createElement('tr');
+
+    tr.appendChild(createCell(item.id));
+    tr.appendChild(createCell(item.customer));
+    tr.appendChild(createCell(item.food_name));
+
+    const statusCell = document.createElement('td');
+    const badge = document.createElement('span');
+
+    badge.classList.add('status');
+
+    if (item.status === 'เสร็จแล้ว') {
+        badge.classList.add('completed');
+    } else {
+        badge.classList.add('pending');
+    }
+
+    badge.textContent = item.status || '-';
+
+    statusCell.appendChild(badge);
+    tr.appendChild(statusCell);
+
+    tr.appendChild(createCell(formatDate(item.created_at)));
+
+    return tr;
+}
+
+// ดึงข้อมูลจาก Supabase
+async function loadData() {
+
+    const table = document.getElementById('dataTable');
+    const count = document.getElementById('count');
+    const refreshBtn = document.getElementById('refreshBtn');
+
+    refreshBtn.disabled = true;
+    refreshBtn.textContent = 'กำลังโหลด...';
+
+    document.getElementById('errorBox').style.display = 'none';
+    document.getElementById('successBox').style.display = 'none';
+
+    table.innerHTML = `
+        <tr>
+            <td colspan="5" class="loading">
+                กำลังโหลดข้อมูล...
+            </td>
+        </tr>
+    `;
+
+    try {
+
+        const response = await fetch(API_URL, {
+            method: 'GET',
+            headers: {
+                'apikey': SUPABASE_KEY,
+                'Accept': 'application/json'
+            }
+        });
+
+        if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error(
+                'HTTP ' + response.status + ': ' + errorText
+            );
+        }
+
+        const data = await response.json();
+
+        if (!Array.isArray(data)) {
+            throw new Error('รูปแบบข้อมูลไม่ถูกต้อง');
+        }
+
+        table.innerHTML = '';
+
+        count.textContent =
+            'จำนวนคำสั่งซื้อ: ' + data.length + ' รายการ';
+
+        if (data.length === 0) {
+
+            table.innerHTML = `
+                <tr>
+                    <td colspan="5" class="empty">
+                        ยังไม่มีรายการสั่งอาหาร
+                    </td>
+                </tr>
+            `;
+
+        } else {
+
+            data.forEach(function(item) {
+                table.appendChild(createRow(item));
+            });
+
+        }
+
+        document.getElementById('successBox').style.display = 'block';
+
+    } catch (error) {
+
+        table.innerHTML = `
+            <tr>
+                <td colspan="5" class="empty">
+                    ไม่สามารถโหลดข้อมูลได้
+                </td>
+            </tr>
+        `;
+
+        count.textContent = 'โหลดข้อมูลไม่สำเร็จ';
+
+        showError(error.message);
+
+        console.error('Supabase Error:', error);
+
+    } finally {
+
+        refreshBtn.disabled = false;
+        refreshBtn.textContent = '↻ รีเฟรชข้อมูล';
+
+    }
+}
+
+// โหลดข้อมูลเมื่อเปิดเว็บไซต์
+loadData();
+
+</script>
+
+</body>
+</html>
