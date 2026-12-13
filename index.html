@@ -1,9 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="th">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ระบบจัดการคำสั่งซื้ออาหาร</title>
+<title>รายการสั่งอาหารออนไลน์</title>
 
 <style>
 * {
@@ -14,27 +15,28 @@ body {
     margin: 0;
     padding: 20px;
     font-family: Arial, sans-serif;
-    background: #f4f6fb;
+    background: #f3f6fb;
     color: #263247;
 }
 
 .container {
+    width: 100%;
     max-width: 1100px;
     margin: auto;
 }
 
 .header {
-    background: #ffffff;
+    background: white;
     padding: 24px;
     border-radius: 14px;
     margin-bottom: 20px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    box-shadow: 0 2px 10px rgba(0,0,0,.05);
 }
 
 .header h1 {
     margin: 0 0 8px;
     font-size: 25px;
-    color: #243b63;
+    color: #2455a4;
 }
 
 .header p {
@@ -51,14 +53,9 @@ body {
     margin-bottom: 15px;
 }
 
-.count {
-    font-size: 15px;
-    font-weight: bold;
-}
-
 button {
     border: none;
-    padding: 11px 20px;
+    padding: 12px 20px;
     border-radius: 8px;
     background: #2563eb;
     color: white;
@@ -66,12 +63,8 @@ button {
     cursor: pointer;
 }
 
-button:hover {
-    background: #1d4ed8;
-}
-
 button:disabled {
-    opacity: 0.6;
+    opacity: .6;
     cursor: not-allowed;
 }
 
@@ -90,7 +83,7 @@ button:disabled {
     background: white;
     border-radius: 14px;
     padding: 15px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    box-shadow: 0 2px 10px rgba(0,0,0,.05);
 }
 
 .table-wrapper {
@@ -102,50 +95,36 @@ button:disabled {
 table {
     width: 100%;
     border-collapse: collapse;
-    min-width: 650px;
+    table-layout: fixed;
 }
 
 th, td {
-    padding: 14px 12px;
+    padding: 13px 10px;
     text-align: left;
     border-bottom: 1px solid #edf0f5;
     font-size: 14px;
+    overflow-wrap: anywhere;
+    word-break: break-word;
 }
 
 th {
     background: #edf3ff;
     color: #244578;
-    font-weight: bold;
-    white-space: nowrap;
-}
-
-td {
-    overflow-wrap: anywhere;
-}
-
-tr:hover td {
-    background: #f8faff;
 }
 
 .status {
     display: inline-block;
-    padding: 5px 10px;
+    padding: 5px 9px;
     border-radius: 20px;
-    font-size: 12px;
     background: #e0f2fe;
     color: #0369a1;
+    font-size: 12px;
 }
 
-.empty {
+.empty, .loading {
     text-align: center;
-    padding: 35px;
+    padding: 30px;
     color: #888;
-}
-
-.loading {
-    text-align: center;
-    padding: 25px;
-    color: #64748b;
 }
 
 .footer {
@@ -169,15 +148,20 @@ tr:hover td {
     }
 
     .table-card {
-        padding: 10px;
+        padding: 8px;
     }
 
-    .toolbar {
-        align-items: stretch;
+    th, td {
+        padding: 9px 5px;
+        font-size: 12px;
     }
 
     button {
         width: 100%;
+    }
+
+    .toolbar {
+        align-items: stretch;
     }
 }
 </style>
@@ -188,14 +172,14 @@ tr:hover td {
 <div class="container">
 
     <div class="header">
-        <h1>🍱 ระบบจัดการคำสั่งซื้ออาหาร</h1>
-        <p>รายการคำสั่งซื้ออาหารออนไลน์ทั้งหมด</p>
+        <h1>🍱 ระบบรายการสั่งอาหารออนไลน์</h1>
+        <p>แสดงข้อมูลคำสั่งซื้อทั้งหมดจากฐานข้อมูล Supabase</p>
     </div>
 
     <div class="toolbar">
-        <div class="count">
-            จำนวนคำสั่งซื้อทั้งหมด: <span id="total">0</span> รายการ
-        </div>
+        <strong>
+            จำนวนรายการทั้งหมด: <span id="total">0</span> รายการ
+        </strong>
 
         <button id="refreshBtn" onclick="loadOrders()">
             ↻ รีเฟรชข้อมูล
@@ -211,10 +195,18 @@ tr:hover td {
         <div class="table-wrapper">
 
             <table>
+                <colgroup>
+                    <col style="width:8%">
+                    <col style="width:20%">
+                    <col style="width:25%">
+                    <col style="width:17%">
+                    <col style="width:30%">
+                </colgroup>
+
                 <thead>
                     <tr>
                         <th>ID</th>
-                        <th>ชื่อลูกค้า</th>
+                        <th>ลูกค้า</th>
                         <th>รายการอาหาร</th>
                         <th>สถานะ</th>
                         <th>วันที่สั่งซื้อ</th>
@@ -228,18 +220,20 @@ tr:hover td {
                         </td>
                     </tr>
                 </tbody>
+
             </table>
 
         </div>
     </div>
 
     <div class="footer">
-        Online Food Ordering System | Supabase Database
+        Online Food Ordering System | Powered by Supabase
     </div>
 
 </div>
 
 <script>
+
 const SUPABASE_URL =
 "https://ipilnowopgzwqazuwbok.supabase.co";
 
@@ -247,7 +241,8 @@ const SUPABASE_KEY =
 "sb_publishable_e1KuygKGgNGNH-dXSu3zfA_4tuI7zB-";
 
 const API_URL =
-SUPABASE_URL + "/rest/v1/orders?select=id,customer,food_name,status,created_at&order=created_at.desc";
+SUPABASE_URL +
+"/rest/v1/orders?select=id,customer,food_name,status,created_at&order=created_at.desc";
 
 async function loadOrders() {
 
@@ -258,6 +253,7 @@ async function loadOrders() {
     const total = document.getElementById("total");
 
     errorPanel.style.display = "none";
+
     refreshBtn.disabled = true;
     refreshBtn.textContent = "กำลังโหลด...";
 
@@ -282,6 +278,7 @@ async function loadOrders() {
 
         if (!response.ok) {
             const errorText = await response.text();
+
             throw new Error(
                 "HTTP " + response.status + ": " + errorText
             );
@@ -292,13 +289,15 @@ async function loadOrders() {
         total.textContent = orders.length;
 
         if (orders.length === 0) {
+
             table.innerHTML = `
                 <tr>
                     <td colspan="5" class="empty">
-                        ยังไม่มีรายการสั่งซื้ออาหาร
+                        ยังไม่มีรายการสั่งซื้อ
                     </td>
                 </tr>
             `;
+
             return;
         }
 
@@ -321,15 +320,22 @@ async function loadOrders() {
                 const td = document.createElement("td");
 
                 if (index === 3) {
+
                     const span = document.createElement("span");
+
                     span.className = "status";
                     span.textContent = value ?? "-";
+
                     td.appendChild(span);
+
                 } else {
+
                     td.textContent = value ?? "-";
+
                 }
 
                 tr.appendChild(td);
+
             });
 
             table.appendChild(tr);
@@ -373,6 +379,7 @@ function formatDate(date) {
         dateStyle: "short",
         timeStyle: "short"
     });
+
 }
 
 // โหลดข้อมูลเมื่อเปิดหน้าเว็บ
