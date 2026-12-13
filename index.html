@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>รายการสั่งอาหารออนไลน์</title>
+<title>ระบบจัดการคำสั่งซื้ออาหาร</title>
 
 <style>
 * {
@@ -79,6 +79,16 @@ button:disabled {
     overflow-wrap: anywhere;
 }
 
+.success-panel {
+    display: none;
+    background: #ecfdf5;
+    border: 1px solid #10b981;
+    color: #047857;
+    padding: 12px;
+    border-radius: 10px;
+    margin-bottom: 15px;
+}
+
 .table-card {
     background: white;
     border-radius: 14px;
@@ -110,6 +120,10 @@ th, td {
 th {
     background: #edf3ff;
     color: #244578;
+}
+
+tr:hover td {
+    background: #f8faff;
 }
 
 .status {
@@ -172,13 +186,14 @@ th {
 <div class="container">
 
     <div class="header">
-        <h1>🍱 ระบบรายการสั่งอาหารออนไลน์</h1>
-        <p>แสดงข้อมูลคำสั่งซื้อทั้งหมดจากฐานข้อมูล Supabase</p>
+        <h1>🍱 ระบบจัดการคำสั่งซื้ออาหาร</h1>
+        <p>แสดงรายการสั่งซื้ออาหารออนไลน์ทั้งหมด</p>
     </div>
 
     <div class="toolbar">
         <strong>
-            จำนวนรายการทั้งหมด: <span id="total">0</span> รายการ
+            จำนวนออเดอร์ทั้งหมด:
+            <span id="total">0</span> รายการ
         </strong>
 
         <button id="refreshBtn" onclick="loadOrders()">
@@ -191,7 +206,12 @@ th {
         <div id="errorMessage"></div>
     </div>
 
+    <div id="successPanel" class="success-panel">
+        โหลดข้อมูลสำเร็จ
+    </div>
+
     <div class="table-card">
+
         <div class="table-wrapper">
 
             <table>
@@ -224,15 +244,20 @@ th {
             </table>
 
         </div>
+
     </div>
 
     <div class="footer">
-        Online Food Ordering System | Powered by Supabase
+        Online Food Ordering System | Supabase Database
     </div>
 
 </div>
 
 <script>
+
+// ===============================
+// SUPABASE CONFIGURATION
+// ===============================
 
 const SUPABASE_URL =
 "https://ipilnowopgzwqazuwbok.supabase.co";
@@ -244,15 +269,21 @@ const API_URL =
 SUPABASE_URL +
 "/rest/v1/orders?select=id,customer,food_name,status,created_at&order=created_at.desc";
 
+// ===============================
+// LOAD ORDERS
+// ===============================
+
 async function loadOrders() {
 
     const table = document.getElementById("ordersTable");
     const errorPanel = document.getElementById("errorPanel");
     const errorMessage = document.getElementById("errorMessage");
+    const successPanel = document.getElementById("successPanel");
     const refreshBtn = document.getElementById("refreshBtn");
     const total = document.getElementById("total");
 
     errorPanel.style.display = "none";
+    successPanel.style.display = "none";
 
     refreshBtn.disabled = true;
     refreshBtn.textContent = "กำลังโหลด...";
@@ -268,41 +299,53 @@ async function loadOrders() {
     try {
 
         const response = await fetch(API_URL, {
+
             method: "GET",
+
             headers: {
-                "apikey": SUPABASE_KEY,
-                "Authorization": "Bearer " + SUPABASE_KEY,
-                "Content-Type": "application/json"
+                "apikey": SUPABASE_KEY
             }
+
         });
 
         if (!response.ok) {
+
             const errorText = await response.text();
 
             throw new Error(
                 "HTTP " + response.status + ": " + errorText
             );
+
         }
 
         const orders = await response.json();
 
         total.textContent = orders.length;
 
+        // ไม่มีข้อมูล
         if (orders.length === 0) {
 
             table.innerHTML = `
                 <tr>
                     <td colspan="5" class="empty">
-                        ยังไม่มีรายการสั่งซื้อ
+                        ยังไม่มีรายการสั่งซื้ออาหาร
                     </td>
                 </tr>
             `;
 
+            successPanel.textContent =
+                "เชื่อมต่อฐานข้อมูลสำเร็จ แต่ยังไม่มีออเดอร์";
+
+            successPanel.style.display = "block";
+
             return;
+
         }
 
+        // ล้างข้อมูลเก่า
         table.innerHTML = "";
 
+        // แสดงข้อมูลทุกแถว
         orders.forEach(order => {
 
             const tr = document.createElement("tr");
@@ -342,11 +385,18 @@ async function loadOrders() {
 
         });
 
+        successPanel.textContent =
+            "เชื่อมต่อ Supabase สำเร็จ พบ " +
+            orders.length + " ออเดอร์";
+
+        successPanel.style.display = "block";
+
     } catch (error) {
 
-        console.error(error);
+        console.error("Supabase Error:", error);
 
         errorPanel.style.display = "block";
+
         errorMessage.textContent = error.message;
 
         total.textContent = "0";
@@ -365,7 +415,12 @@ async function loadOrders() {
         refreshBtn.textContent = "↻ รีเฟรชข้อมูล";
 
     }
+
 }
+
+// ===============================
+// FORMAT DATE
+// ===============================
 
 function formatDate(date) {
 
@@ -376,13 +431,18 @@ function formatDate(date) {
     if (isNaN(d.getTime())) return date;
 
     return d.toLocaleString("th-TH", {
+
         dateStyle: "short",
         timeStyle: "short"
+
     });
 
 }
 
-// โหลดข้อมูลเมื่อเปิดหน้าเว็บ
+// ===============================
+// INITIAL LOAD
+// ===============================
+
 loadOrders();
 
 </script>
